@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio-Light App</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --g1:#1B6B2F;--g2:#2D9E4F;--g3:#4DC76A;--g4:#A8F0BE;
+  --soil:#2C1810;--sand:#FBF7F0;--white:#FFFFFF;
+  --ink:#0F1A0F;--mid:#5A6B5A;--muted:#9BAA9B;--border:#E0EBE0;
+  --warn:#F59E0B;--danger:#EF4444;--info:#3B82F6;
+  --r:20px;--rs:12px;--font:'Plus Jakarta Sans',sans-serif;
+}
+body{font-family:var(--font);background:#1A2A1A;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+
+/* DEVICE */
+.device{width:390px;background:var(--sand);border-radius:52px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 10px #0D1A0D,0 40px 100px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.15)}
+.notch{height:38px;background:#0D1A0D;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.notch-pill{width:108px;height:22px;background:#000;border-radius:11px;margin:0 auto;position:relative;left:0}
+.notch-time{font-size:11px;font-weight:700;color:#fff;position:absolute}
+.status-icons{font-size:10px;color:#fff;position:absolute;right:20px}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;min-height:760px;position:relative}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;padding-bottom:72px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* BOTTOM NAV */
+.bnav{position:absolute;bottom:0;left:0;right:0;height:68px;background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:8px 0 16px;border-radius:0 0 52px 52px}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .2s}
+.bn-icon{font-size:19px}
+.bn-label{font-size:9px;font-weight:600;color:var(--muted)}
+.bn.active .bn-label{color:var(--g1)}
+.bn.active .bn-icon{filter:drop-shadow(0 2px 4px rgba(45,158,79,0.4))}
+
+/* HEADER TYPES */
+.hdr-grad{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 100%);padding:20px 20px 24px;position:relative;overflow:hidden}
+.hdr-grad::after{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%}
+.hdr-grad::before{content:'';position:absolute;bottom:-60px;left:-30px;width:150px;height:150px;background:rgba(0,0,0,0.08);border-radius:50%}
+.hdr-dark{background:linear-gradient(135deg,var(--soil) 0%,#3D2415 100%);padding:18px 20px 22px}
+.hdr-title{font-size:17px;font-weight:800;color:#fff;position:relative;z-index:1}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,0.65);margin-top:3px;position:relative;z-index:1}
+.back-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;
+  color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.card-pad{padding:16px}
+
+/* INPUTS */
+.inp-group{margin-bottom:14px}
+.inp-label{font-size:11px;font-weight:700;color:var(--ink);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.inp{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--rs);
+  font-size:14px;color:var(--ink);background:#fff;font-family:var(--font);outline:none;transition:border .2s}
+.inp:focus{border-color:var(--g2)}
+.inp-icon{position:relative}
+.inp-icon .inp{padding-left:42px}
+.inp-icon .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px}
+
+/* BUTTONS */
+.btn{width:100%;padding:15px;border:none;border-radius:var(--rs);font-size:14px;font-weight:700;
+  font-family:var(--font);cursor:pointer;letter-spacing:.3px;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff;
+  box-shadow:0 4px 15px rgba(45,158,79,0.35)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(45,158,79,0.45)}
+.btn-outline{background:#fff;color:var(--g1);border:2px solid var(--g2)}
+.btn-hausa{background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff}
+.btn-sm{padding:10px 18px;width:auto;border-radius:50px;font-size:12px}
+
+/* CHIPS */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 14px;border-radius:50px;font-size:12px;font-weight:600;border:1.5px solid var(--border);
+  background:#fff;color:var(--mid);cursor:pointer;transition:all .2s}
+.chip.on{background:var(--g2);color:#fff;border-color:var(--g2);box-shadow:0 3px 10px rgba(45,158,79,0.3)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700}
+.badge-green{background:#DCFCE7;color:var(--g1)}
+.badge-warn{background:#FEF3C7;color:#92400E}
+.badge-danger{background:#FEE2E2;color:#991B1B}
+.badge-blue{background:#DBEAFE;color:#1E40AF}
+
+/* PROGRESS */
+.prog-outer{height:5px;background:var(--border);border-radius:3px}
+.prog-inner{height:100%;background:linear-gradient(90deg,var(--g2),var(--g3));border-radius:3px}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-text{font-size:11px;color:var(--muted);font-weight:600}
+
+/* SECTION TITLE */
+.sec-title{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:10px;letter-spacing:-.2px}
+
+/* ===================== SCREEN: WELCOME ===================== */
+#s-welcome{background:#fff}
+.wel-hero{height:340px;background:linear-gradient(160deg,#0A3D1F 0%,#1B6B2F 40%,#2D9E4F 100%);
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.wel-hero::before{content:'🌿';font-size:140px;position:absolute;opacity:.08;top:-20px;right:-30px;transform:rotate(20deg)}
+.wel-hero::after{content:'🌾';font-size:100px;position:absolute;opacity:.06;bottom:-10px;left:-20px;transform:rotate(-15deg)}
+.wel-logo{width:80px;height:80px;background:rgba(255,255,255,0.15);border-radius:24px;
+  display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:16px;
+  border:2px solid rgba(255,255,255,0.25);backdrop-filter:blur(10px);position:relative;z-index:1}
+.wel-title{font-size:32px;font-weight:800;color:#fff;letter-spacing:-1px;position:relative;z-index:1}
+.wel-sub{font-size:13px;color:rgba(255,255,255,0.7);margin-top:6px;text-align:center;position:relative;z-index:1;padding:0 30px;line-height:1.5}
+.wel-body{padding:24px 20px 0;flex:1}
+.wel-tagline{font-size:13px;color:var(--mid);text-align:center;line-height:1.6;margin-bottom:20px}
+.lang-row{display:flex;gap:8px;margin-bottom:20px}
+.lang-btn{flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:#fff;
+  font-size:11px;font-weight:700;color:var(--mid);cursor:pointer;text-align:center;font-family:var(--font);transition:all .2s}
+.lang-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ===================== SCREEN: LOGIN ===================== */
+#s-login .login-hero{height:200px;background:linear-gradient(160deg,#0A3D1F,#2D9E4F);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px 24px;overflow:hidden;position:relative}
+#s-login .login-hero::before{content:'🔐';font-size:90px;position:absolute;opacity:.08;top:10px;right:10px}
+.login-avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.2);
+  border:3px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:12px}
+#s-login .login-body{padding:24px 20px}
+.social-row{display:flex;gap:10px;margin-bottom:16px}
+.social-btn{flex:1;padding:12px;border-radius:var(--rs);border:1.5px solid var(--border);background:#fff;
+  font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font)}
+
+/* ===================== SCREEN: HOME ===================== */
+#s-home .home-hero{background:linear-gradient(135deg,#0A3D1F 0%,#1B6B2F 60%,#2D9E4F 100%);
+  padding:20px 20px 28px;position:relative;overflow:hidden}
+#s-home .home-hero::after{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;
+  background:rgba(255,255,255,0.05);border-radius:50%}
+.home-greet{font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:2px}
+.home-name{font-size:20px;font-weight:800;color:#fff;margin-bottom:12px}
+.home-season-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.2);border-radius:50px;padding:5px 12px;font-size:11px;color:#fff;font-weight:600}
+.pulse{width:7px;height:7px;background:#4DC76A;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.2)}}
+.stats-strip{display:flex;gap:10px;padding:14px 20px}
+.stat-pill{flex:1;background:#fff;border-radius:var(--rs);padding:12px 10px;text-align:center;
+  border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.stat-num{font-size:18px;font-weight:800;color:var(--g1);letter-spacing:-.5px}
+.stat-lbl{font-size:9px;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.weather-card{margin:0 20px 16px;background:linear-gradient(135deg,#1B6B2F,#2D9E4F);
+  border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
+.weather-left .temp{font-size:28px;font-weight:800;color:#fff}
+.weather-left .wdesc{font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px}
+.weather-left .wloc{font-size:10px;color:rgba(255,255,255,0.5);margin-top:1px}
+.weather-icon{font-size:44px}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 12px}
+.qa-card{background:#fff;border-radius:18px;padding:16px 14px;cursor:pointer;border:1px solid var(--border);
+  transition:all .2s;position:relative;overflow:hidden}
+.qa-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--g2),var(--g1));
+  opacity:0;transition:opacity .2s}
+.qa-card:hover::after{opacity:.05}
+.qa-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.qa-icon{font-size:28px;margin-bottom:8px}
+.qa-title{font-size:13px;font-weight:700;color:var(--ink)}
+.qa-sub{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* ===================== SCREEN: AI CHAT ===================== */
+#s-ai .ai-hdr{background:linear-gradient(135deg,#0A3D1F,#1B6B2F);padding:16px 20px 20px}
+.ai-hdr-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ai-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--g3),var(--g2));
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ai-hdr-info .name{font-size:15px;font-weight:700;color:#fff}
+.ai-hdr-info .status{font-size:10px;color:#4DC76A;font-weight:600}
+.voice-btn{background:linear-gradient(135deg,#E65100,#FF6D00);border:none;border-radius:50px;
+  padding:10px 20px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);
+  display:flex;align-items:center;gap:8px;box-shadow:0 4px 15px rgba(230,81,0,0.4)}
+#s-ai .chat-area{flex:1;overflow-y:auto;padding:16px 16px 80px;display:flex;flex-direction:column;gap:12px}
+#s-ai .chat-area::-webkit-scrollbar{display:none}
+.msg-row{display:flex;gap:8px;align-items:flex-end}
+.msg-row.user{flex-direction:row-reverse}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.msg-avatar.ai{background:linear-gradient(135deg,var(--g3),var(--g2))}
+.msg-avatar.user{background:linear-gradient(135deg,#3B82F6,#1D4ED8)}
+.bubble{max-width:72%;padding:11px 14px;border-radius:18px;font-size:12.5px;line-height:1.55}
+.bubble.ai{background:#fff;color:var(--ink);border:1px solid var(--border);border-bottom-left-radius:4px}
+.bubble.user{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border-bottom-right-radius:4px}
+.bubble.hausa{background:linear-gradient(135deg,#1B6B2F,#2D9E4F);color:#fff;border-bottom-left-radius:4px}
+.bubble strong{display:block;margin-bottom:4px;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.3px}
+.msg-time{font-size:9px;color:var(--muted);margin-top:4px;text-align:right}
+.chat-input-bar{position:absolute;bottom:68px;left:0;right:0;padding:10px 16px;background:rgba(251,247,240,0.95);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.chat-inp{flex:1;padding:11px 16px;border:1.5px solid var(--border);border-radius:50px;font-size:13px;
+  color:var(--ink);background:#fff;font-family:var(--font);outline:none}
+.chat-inp:focus{border-color:var(--g2)}
+.send-btn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--g2),var(--g1));
+  border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(45,158,79,0.35);flex-shrink:0}
+.suggested-q{margin-top:4px}
+.sq-lbl{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:6px;padding-left:36px}
+.sq-chips{display:flex;flex-wrap:wrap;gap:6px;padding-left:36px}
+.sq-chip{padding:6px 12px;border-radius:50px;background:#fff;border:1px solid var(--border);
+  font-size:11px;color:var(--g1);font-weight:600;cursor:pointer}
+
+/* ===================== SCREEN: DIAGNOSIS ===================== */
+#s-diag .upload-zone{margin:16px;border:2px dashed var(--g2);border-radius:var(--r);
+  padding:28px 20px;text-align:center;background:linear-gradient(135deg,#F0FDF4,#DCFCE7);cursor:pointer;transition:all .2s}
+#s-diag .upload-zone:hover{background:linear-gradient(135deg,#DCFCE7,#BBF7D0)}
+.upload-icon-big{font-size:40px;margin-bottom:8px}
+.upload-text{font-size:14px;font-weight:700;color:var(--g1)}
+.upload-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.result-box{margin:0 16px 12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.result-hdr{background:linear-gradient(135deg,#FEF3C7,#FDE68A);padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #FCD34D}
+.result-body-inner{padding:14px 16px;background:#fff}
+.finding-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.finding-dot{width:8px;height:8px;background:var(--g2);border-radius:50%;margin-top:5px;flex-shrink:0}
+.finding-text{font-size:12px;color:var(--ink);line-height:1.5}
+.action-bar{display:flex;gap:8px;padding:12px 16px 0}
+
+/* ===================== SCREEN: FERTILIZER ===================== */
+#s-fert .fert-body{padding:16px 20px}
+.result-fert{margin:0 0 12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.result-fert-hdr{background:linear-gradient(135deg,var(--g1),var(--g2));padding:14px 16px}
+.dosage-grid{display:flex;gap:8px;padding:14px 16px 10px;background:#fff}
+.dosage-item{flex:1;text-align:center;background:#F0FDF4;border-radius:12px;padding:12px 6px}
+.dosage-num{font-size:20px;font-weight:800;color:var(--g1);letter-spacing:-.5px}
+.dosage-unit{font-size:9px;color:var(--muted);font-weight:600}
+.dosage-lbl{font-size:10px;color:var(--ink);margin-top:3px;font-weight:600}
+.steps-inner{padding:12px 16px 14px;background:#fff}
+.step-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.step-circle{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--g2),var(--g1));
+  color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ===================== SCREEN: TRAINING ===================== */
+#s-train .train-body{padding:12px 20px}
+.module-card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;
+  display:flex;gap:12px;align-items:center;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.module-card:hover{transform:translateX(3px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}
+.module-thumb{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.module-info{flex:1}
+.module-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.module-meta{font-size:10px;color:var(--muted);margin-bottom:5px}
+.lang-tag{display:inline-flex;background:#DCFCE7;color:var(--g1);border-radius:50px;padding:2px 8px;font-size:9px;font-weight:700}
+
+/* ===================== SCREEN: MARKETPLACE ===================== */
+#s-market .market-body{padding:16px 20px}
+.product-card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;
+  display:flex;gap:12px;align-items:center;border:1px solid var(--border)}
+.product-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.product-info{flex:1}
+.product-name{font-size:13px;font-weight:700;color:var(--ink)}
+.product-desc{font-size:11px;color:var(--muted);margin:2px 0}
+.product-price{font-size:14px;font-weight:800;color:var(--g1)}
+.product-price span{font-size:10px;font-weight:400;color:var(--muted);text-decoration:line-through;margin-left:4px}
+.order-btn{padding:9px 16px;background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff;
+  border:none;border-radius:50px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);
+  box-shadow:0 3px 10px rgba(45,158,79,0.3);flex-shrink:0}
+.support-card{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1px solid #86EFAC;
+  border-radius:18px;padding:16px;margin-bottom:12px}
+
+/* ===================== SCREEN: IMPACT ===================== */
+#s-impact .impact-hero{background:linear-gradient(135deg,var(--soil),#3D2415);padding:20px 20px 24px}
+.impact-disclaimer{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);
+  border-radius:10px;padding:10px 12px;margin-top:12px;display:flex;gap:8px;align-items:flex-start}
+.disclaimer-text{font-size:10px;color:#92400E;line-height:1.5}
+.pilot-cards{display:flex;flex-direction:column;gap:10px;padding:16px 20px}
+.pilot-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.pilot-card-hdr{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:#F0FDF4}
+.pilot-card-body{padding:14px 16px}
+.comparison-bar{margin-bottom:10px}
+.bar-label-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.bar-label-txt{font-size:11px;font-weight:600;color:var(--ink)}
+.bar-pct{font-size:11px;font-weight:800;color:var(--g1)}
+.bar-outer{height:8px;background:#E5E7EB;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--g2),var(--g3))}
+.bar-fill.control{background:linear-gradient(90deg,#D1D5DB,#9CA3AF)}
+.upcoming-card{margin:0 20px 16px;background:linear-gradient(135deg,#0A3D1F,#1B6B2F);border-radius:var(--r);padding:18px}
+.upcoming-title{font-size:14px;font-weight:800;color:#fff;margin-bottom:12px}
+.upcoming-items{display:flex;flex-direction:column;gap:8px}
+.upcoming-item{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.85)}
+.upcoming-dot{width:6px;height:6px;background:var(--g3);border-radius:50%;flex-shrink:0}
+.testimonial{margin:0 20px 10px;background:#fff;border-radius:var(--r);padding:16px;border:1px solid var(--border)}
+.testimonial-q{font-size:12px;color:var(--ink);line-height:1.6;font-style:italic;border-left:3px solid var(--g2);padding-left:12px}
+.testimonial-author{font-size:10px;color:var(--muted);margin-top:6px;font-weight:700}
+
+/* STATUS BAR (shared) */
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:8px 22px 4px;background:transparent}
+.sbar-time{font-size:11px;font-weight:700}
+.sbar-icons{font-size:10px}
+.sbar-dark .sbar-time,.sbar-dark .sbar-icons{color:#fff}
+.sbar-light .sbar-time,.sbar-light .sbar-icons{color:var(--ink)}
+
+/* NAV ROW */
+.nav-row{display:flex;align-items:center;gap:10px;padding:8px 16px 12px}
+.nav-row-title{font-size:15px;font-weight:800;color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="notch">
+    <span style="font-size:11px;font-weight:700;color:#fff">9:41</span>
+    <div style="width:108px;height:22px;background:#000;border-radius:11px"></div>
+    <span style="font-size:10px;color:#fff">📶🔋</span>
+  </div>
+
+  <!-- ===== WELCOME ===== -->
+  <div class="screen active" id="s-welcome">
+    <div class="wel-hero">
+      <div class="wel-logo">🌿</div>
+      <div class="wel-title">Bio-Light</div>
+      <div class="wel-sub">Smart farming powered by microalgae biofertilizer and AI — built for northern Nigeria</div>
+    </div>
+    <div class="wel-body">
+      <p class="wel-tagline">Better yields. Lower costs.<br>Guided by AI in your language.</p>
+      <div class="lang-row">
+        <button class="lang-btn on" onclick="setLang('en',this)">🇬🇧 English</button>
+        <button class="lang-btn" onclick="setLang('ha',this)">🇳🇬 Hausa</button>
+        <button class="lang-btn" onclick="setLang('fu',this)">Fulfulde</button>
+      </div>
+      <button class="btn btn-primary" onclick="go('s-login')" style="margin-bottom:12px" id="start-btn">Get Started</button>
+      <button class="btn btn-outline" onclick="go('s-login')" id="login-btn">I already have an account</button>
+    </div>
+  </div>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="screen" id="s-login">
+    <div class="login-hero">
+      <div class="login-avatar">👨‍🌾</div>
+      <div style="font-size:18px;font-weight:800;color:#fff" id="login-title">Welcome back</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.65);margin-top:4px" id="login-sub">Enter your details to continue</div>
+    </div>
+    <div class="login-body">
+      <div class="inp-group">
+        <label class="inp-label" id="phone-lbl">Phone Number</label>
+        <div class="inp-icon">
+          <span class="icon">📱</span>
+          <input class="inp" type="tel" placeholder="0812 345 6789">
+        </div>
+      </div>
+      <div class="inp-group">
+        <label class="inp-label" id="pass-lbl">Password</label>
+        <div class="inp-icon">
+          <span class="icon">🔒</span>
+          <input class="inp" type="password" placeholder="••••••••">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="go('s-home')" style="margin-bottom:12px" id="login-btn2">Login — Shiga</button>
+      <div class="divider"><div class="divider-line"></div><span class="divider-text">OR</span><div class="divider-line"></div></div>
+      <button class="btn" style="background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff;margin-bottom:10px" onclick="go('s-home')" id="signup-btn">Create Account — Ƙirƙira</button>
+      <button class="btn btn-outline" onclick="go('s-home')" id="hausa-btn">🇳🇬 Continue in Hausa</button>
+    </div>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="screen" id="s-home">
+    <div class="home-hero">
+      <div class="sbar sbar-dark" style="padding:0 0 12px">
+        <span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span>
+      </div>
+      <div class="home-greet" id="home-greet">Good morning,</div>
+      <div class="home-name" id="home-name">Malam Audu 👋</div>
+      <div class="home-season-badge"><div class="pulse"></div><span id="home-season">Planting season active</span></div>
+    </div>
+    <div class="scroll">
+      <div class="stats-strip">
+        <div class="stat-pill"><div class="stat-num">2.4ha</div><div class="stat-lbl" id="sl-farm">Farm</div></div>
+        <div class="stat-pill"><div class="stat-num">Week 3</div><div class="stat-lbl" id="sl-stage">Growth stage</div></div>
+        <div class="stat-pill"><div class="stat-num">0</div><div class="stat-lbl" id="sl-alerts">Alerts</div></div>
+      </div>
+      <div class="weather-card">
+        <div class="weather-left">
+          <div class="temp">34°C</div>
+          <div class="wdesc" id="wd-desc">Sunny with light breeze</div>
+          <div class="wloc">📍 Dutse, Jigawa</div>
+        </div>
+        <div class="weather-icon">☀️</div>
+      </div>
+      <div style="padding:0 20px 8px"><div class="sec-title" id="qa-title">Quick Actions</div></div>
+      <div class="qa-grid">
+        <div class="qa-card" onclick="go('s-ai')">
+          <div class="qa-icon">🤖</div>
+          <div class="qa-title" id="qa-ai">AI Assistant</div>
+          <div class="qa-sub" id="qa-ai-s">Ask any farming question</div>
+        </div>
+        <div class="qa-card" onclick="go('s-diag')">
+          <div class="qa-icon">🌿</div>
+          <div class="qa-title" id="qa-diag">Crop Diagnosis</div>
+          <div class="qa-sub" id="qa-diag-s">Identify crop problems</div>
+        </div>
+        <div class="qa-card" onclick="go('s-fert')">
+          <div class="qa-icon">💧</div>
+          <div class="qa-title" id="qa-fert">Fertilizer</div>
+          <div class="qa-sub" id="qa-fert-s">Get exact dosage</div>
+        </div>
+        <div class="qa-card" onclick="go('s-train')">
+          <div class="qa-icon">📚</div>
+          <div class="qa-title" id="qa-train">Training</div>
+          <div class="qa-sub" id="qa-train-s">Learn in Hausa</div>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn active" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn" onclick="go('s-ai')"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn" onclick="go('s-fert')"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn" onclick="go('s-market')"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn" onclick="go('s-impact')"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+  <!-- ===== AI CHAT ===== -->
+  <div class="screen" id="s-ai">
+    <div class="ai-hdr">
+      <div class="sbar sbar-dark" style="padding:0 0 10px"><span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span></div>
+      <div class="ai-hdr-row">
+        <button class="back-btn" onclick="go('s-home')">←</button>
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-hdr-info">
+          <div class="name">Bio-Light AI</div>
+          <div class="status">● Online — Ready to help</div>
+        </div>
+      </div>
+      <button class="voice-btn" onclick="showVoice()">🎤 <span id="voice-lbl">Yi magana da AI cikin Hausa</span></button>
+    </div>
+    <div class="chat-area" id="chat-area">
+      <div class="msg-row">
+        <div class="msg-avatar ai">🤖</div>
+        <div>
+          <div class="bubble ai"><strong>Bio-Light AI</strong>Sannu! I'm your farming assistant. Ask me anything about Bio-Light, crop health, or farming practices — in Hausa or English! 🌱</div>
+          <div class="msg-time">9:41</div>
+        </div>
+      </div>
+      <div class="msg-row user">
+        <div class="msg-avatar user">👨</div>
+        <div>
+          <div class="bubble user">Why are my millet leaves turning yellow?</div>
+          <div class="msg-time">9:42</div>
+        </div>
+      </div>
+      <div class="msg-row">
+        <div class="msg-avatar ai">🤖</div>
+        <div>
+          <div class="bubble ai"><strong>Bio-Light AI</strong>This is likely <b>Nitrogen deficiency</b> — a common issue in sandy soils of Jigawa. <br><br>✅ Apply <b>5L Bio-Light</b> diluted in 20L of water<br>✅ Apply near plant base — early morning<br>✅ Repeat after <b>14 days</b><br><br>Leaves should turn deeper green within 7 days.</div>
+          <div class="msg-time">9:42</div>
+        </div>
+      </div>
+      <div class="msg-row user">
+        <div class="msg-avatar user">👨</div>
+        <div>
+          <div class="bubble user">Gerona yana rawaya, me zan yi?</div>
+          <div class="msg-time">9:43</div>
+        </div>
+      </div>
+      <div class="msg-row">
+        <div class="msg-avatar ai">🤖</div>
+        <div>
+          <div class="bubble hausa"><strong>Bio-Light AI (Hausa)</strong>Alamun rashin Nitrogen ne a gonarka. <br><br>🌿 Yi amfani da Bio-Light lita 5 a cikin ruwa lita 20.<br>🌿 Zuba kusa da tushen shuka da safe.<br>🌿 Maimaita bayan kwanaki 14.<br><br>Insha Allah, launi zai dawo cikin mako guda. ✅</div>
+          <div class="msg-time">9:43</div>
+        </div>
+      </div>
+      <div class="suggested-q" id="sq-box">
+        <div class="sq-lbl">Suggested questions</div>
+        <div class="sq-chips">
+          <div class="sq-chip" onclick="addChat(this,'When to apply Bio-Light?')">⏰ When to apply?</div>
+          <div class="sq-chip" onclick="addChat(this,'Which crops work best?')">🌾 Best crops?</div>
+          <div class="sq-chip" onclick="addChat(this,'How to store Bio-Light?')">📦 Storage?</div>
+        </div>
+      </div>
+      <div id="voice-bubble" style="display:none">
+        <div class="msg-row user">
+          <div class="msg-avatar user">👨</div>
+          <div>
+            <div class="bubble user">🎤 [Voice message in Hausa]<br>"Yaushe zan yi amfani da Bio-Light?"</div>
+          </div>
+        </div>
+        <div class="msg-row" style="margin-top:8px">
+          <div class="msg-avatar ai">🤖</div>
+          <div>
+            <div class="bubble hausa"><strong>Bio-Light AI (Hausa)</strong>Mafi kyawun lokacin shine da safe kafin rana ta yi zafi. Yi amfani sau biyu a kowane mako biyu a lokacin girma. ✅</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input class="chat-inp" type="text" id="chat-inp" placeholder="Ask a farming question...">
+      <button class="send-btn" onclick="sendChat()">➤</button>
+    </div>
+    <div class="bnav">
+      <div class="bn" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn active" onclick="go('s-ai')"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn" onclick="go('s-fert')"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn" onclick="go('s-market')"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn" onclick="go('s-impact')"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+  <!-- ===== DIAGNOSIS ===== -->
+  <div class="screen" id="s-diag">
+    <div class="hdr-grad">
+      <div class="sbar sbar-dark" style="padding:0 0 10px"><span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="back-btn" onclick="go('s-home')">←</button>
+        <div><div class="hdr-title">🌿 Crop Diagnosis</div><div class="hdr-sub">Identify crop problems fast</div></div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="upload-zone" onclick="showDiagResult()">
+        <div class="upload-icon-big">📸</div>
+        <div class="upload-text">Take or upload a crop photo</div>
+        <div class="upload-sub">Tap to open camera or gallery</div>
+      </div>
+      <div style="padding:0 16px 12px">
+        <div class="sec-title">Or select your crop</div>
+        <div class="chip-row" id="crop-chips">
+          <div class="chip on" onclick="pickChip(this)">🌾 Millet</div>
+          <div class="chip" onclick="pickChip(this)">🌽 Maize</div>
+          <div class="chip" onclick="pickChip(this)">🫘 Cowpea</div>
+          <div class="chip" onclick="pickChip(this)">🥜 Groundnut</div>
+          <div class="chip" onclick="pickChip(this)">🍅 Tomato</div>
+          <div class="chip" onclick="pickChip(this)">🧅 Onion</div>
+        </div>
+      </div>
+      <div style="padding:0 16px 12px">
+        <button class="btn btn-primary" onclick="showDiagResult()">🔍 Analyse Crop</button>
+      </div>
+      <div id="diag-result" style="display:none">
+        <div class="result-box">
+          <div class="result-hdr">
+            <span style="font-size:22px">⚠️</span>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#92400E">Nitrogen Deficiency Detected</div>
+              <div style="margin-top:3px;display:flex;gap:6px">
+                <span class="badge badge-warn">87% confident</span>
+                <span class="badge badge-green">Treatable</span>
+              </div>
+            </div>
+          </div>
+          <div class="result-body-inner">
+            <div class="finding-row"><div class="finding-dot"></div><div class="finding-text">Yellowing of lower leaves starting from tips — classic nitrogen deficiency sign</div></div>
+            <div class="finding-row"><div class="finding-dot"></div><div class="finding-text">Stunted growth — plant is below expected height for week 3</div></div>
+            <div class="finding-row"><div class="finding-dot"></div><div class="finding-text">Immediate Bio-Light application recommended to restore nitrogen levels</div></div>
+          </div>
+          <div class="action-bar" style="padding-bottom:14px">
+            <button class="btn btn-primary" onclick="go('s-fert')">💧 Get Fertilizer Plan →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn active"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn" onclick="go('s-fert')"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn" onclick="go('s-market')"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn" onclick="go('s-impact')"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+  <!-- ===== FERTILIZER ===== -->
+  <div class="screen" id="s-fert">
+    <div class="hdr-dark">
+      <div class="sbar sbar-dark" style="padding:0 0 10px"><span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="back-btn" onclick="go('s-home')">←</button>
+        <div><div class="hdr-title">💧 Fertilizer Recommendation</div><div class="hdr-sub">Exact dosage for your farm</div></div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="fert-body">
+        <div class="inp-group">
+          <label class="inp-label">Crop Type</label>
+          <select class="inp"><option>🌾 Millet (Gero)</option><option>🌽 Maize (Masara)</option><option>🫘 Cowpea (Wake)</option><option>🥜 Groundnut (Gyada)</option></select>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Farm Size (hectares)</label>
+          <input class="inp" type="number" placeholder="e.g. 2.5" value="2">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Soil Type</label>
+          <select class="inp"><option>Sandy loam (common in Jigawa)</option><option>Clay loam</option><option>Silty clay</option></select>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Growth Stage</label>
+          <select class="inp"><option>🌱 Seedling (0–3 weeks)</option><option>🌿 Vegetative (3–8 weeks)</option><option>🌾 Flowering</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="showFertResult()">Calculate Bio-Light Dosage</button>
+      </div>
+      <div id="fert-result" style="display:none">
+        <div class="result-fert">
+          <div class="result-fert-hdr">
+            <div style="font-size:14px;font-weight:800;color:#fff">Bio-Light Dosage Plan</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:3px">Millet · 2 hectares · Sandy loam</div>
+          </div>
+          <div class="dosage-grid">
+            <div class="dosage-item"><div class="dosage-num">10L</div><div class="dosage-unit">litres</div><div class="dosage-lbl">Total needed</div></div>
+            <div class="dosage-item"><div class="dosage-num">5L</div><div class="dosage-unit">per apply</div><div class="dosage-lbl">Apply twice</div></div>
+            <div class="dosage-item"><div class="dosage-num">₦800</div><div class="dosage-unit">est. cost</div><div class="dosage-lbl">vs ₦6,200 NPK</div></div>
+          </div>
+          <div class="steps-inner">
+            <div class="sec-title">Application Steps</div>
+            <div class="step-row"><div class="step-circle">1</div><div style="font-size:12px;color:var(--ink);line-height:1.5">Dilute <b>5L Bio-Light</b> in <b>20L clean water</b>. Shake well before use.</div></div>
+            <div class="step-row"><div class="step-circle">2</div><div style="font-size:12px;color:var(--ink);line-height:1.5">Apply to soil around plant base in the <b>early morning</b> or evening. Avoid midday heat.</div></div>
+            <div class="step-row"><div class="step-circle">3</div><div style="font-size:12px;color:var(--ink);line-height:1.5">Repeat after <b>14 days</b>. Monitor leaf colour — should turn deeper green in 7 days.</div></div>
+            <div class="step-row"><div class="step-circle">4</div><div style="font-size:12px;color:var(--ink);line-height:1.5">Store remaining Bio-Light in a <b>cool, shaded area</b>. Use within 30 days of opening.</div></div>
+          </div>
+        </div>
+        <div style="padding:0 20px 12px">
+          <button class="btn btn-primary" onclick="go('s-train')">📚 Watch How-To Video →</button>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn" onclick="go('s-ai')"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn active"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn" onclick="go('s-market')"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn" onclick="go('s-impact')"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+  <!-- ===== TRAINING ===== -->
+  <div class="screen" id="s-train">
+    <div class="hdr-dark">
+      <div class="sbar sbar-dark" style="padding:0 0 10px"><span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="back-btn" onclick="go('s-home')">←</button>
+        <div><div class="hdr-title">📚 Training Hub</div><div class="hdr-sub">Hausa · English · Fulfulde</div></div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="train-body">
+        <div class="chip-row" style="margin-bottom:16px">
+          <div class="chip on" onclick="pickChip(this)">🇬🇧 English</div>
+          <div class="chip" onclick="pickChip(this)">🇳🇬 Hausa</div>
+          <div class="chip" onclick="pickChip(this)">Fulfulde</div>
+        </div>
+        <div class="sec-title">Getting Started</div>
+        <div class="module-card">
+          <div class="module-thumb" style="background:#DCFCE7">🌿</div>
+          <div class="module-info">
+            <div class="module-title">What is Bio-Light?</div>
+            <div class="module-meta">🎥 4 min · <span class="lang-tag">EN / HA</span></div>
+            <div class="prog-outer"><div class="prog-inner" style="width:100%"></div></div>
+          </div>
+          <span style="font-size:18px">▶️</span>
+        </div>
+        <div class="module-card">
+          <div class="module-thumb" style="background:#FEF3C7">🧪</div>
+          <div class="module-info">
+            <div class="module-title">How to Apply Bio-Light</div>
+            <div class="module-meta">🎥 6 min · <span class="lang-tag">EN / HA</span></div>
+            <div class="prog-outer"><div class="prog-inner" style="width:60%"></div></div>
+          </div>
+          <span style="font-size:18px">▶️</span>
+        </div>
+        <div class="module-card">
+          <div class="module-thumb" style="background:#DBEAFE">💡</div>
+          <div class="module-info">
+            <div class="module-title">Reading Soil Health Signs</div>
+            <div class="module-meta">📄 5 min read · <span class="lang-tag">EN</span></div>
+            <div class="prog-outer"><div class="prog-inner" style="width:0%"></div></div>
+          </div>
+          <span style="font-size:18px">📖</span>
+        </div>
+        <div class="sec-title" style="margin-top:16px">Advanced</div>
+        <div class="module-card">
+          <div class="module-thumb" style="background:#FCE7F3">🌱</div>
+          <div class="module-info">
+            <div class="module-title">Bio-Light for Millet & Sorghum</div>
+            <div class="module-meta">🎥 8 min · <span class="lang-tag">HA</span></div>
+            <div class="prog-outer"><div class="prog-inner" style="width:0%"></div></div>
+          </div>
+          <span style="font-size:18px">▶️</span>
+        </div>
+        <div class="module-card">
+          <div class="module-thumb" style="background:#D1FAE5">📈</div>
+          <div class="module-info">
+            <div class="module-title">Tracking Your Harvest Results</div>
+            <div class="module-meta">📄 4 min · <span class="lang-tag">EN / HA</span></div>
+            <div class="prog-outer"><div class="prog-inner" style="width:0%"></div></div>
+          </div>
+          <span style="font-size:18px">📖</span>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn" onclick="go('s-ai')"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn" onclick="go('s-fert')"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn" onclick="go('s-market')"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn" onclick="go('s-impact')"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+  <!-- ===== MARKETPLACE ===== -->
+  <div class="screen" id="s-market">
+    <div class="hdr-dark">
+      <div class="sbar sbar-dark" style="padding:0 0 10px"><span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="back-btn" onclick="go('s-home')">←</button>
+        <div><div class="hdr-title">🛒 Bio-Light Store</div><div class="hdr-sub">Order directly to your farm</div></div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="market-body">
+        <div class="sec-title">Bio-Light Products</div>
+        <div class="product-card">
+          <div class="product-icon" style="background:#D1FAE5">🧪</div>
+          <div class="product-info">
+            <div class="product-name">Starter Culture Kit</div>
+            <div class="product-desc">Grow your own Bio-Light at home</div>
+            <div class="product-price">₦1,200 <span>₦2,000</span></div>
+            <span class="badge badge-green" style="margin-top:4px">Beginner</span>
+          </div>
+          <button class="order-btn" onclick="orderItem(this)">Order</button>
+        </div>
+        <div class="product-card">
+          <div class="product-icon" style="background:#DBEAFE">💧</div>
+          <div class="product-info">
+            <div class="product-name">Bio-Light 5L Bottle</div>
+            <div class="product-desc">Ready-to-use liquid biofertilizer</div>
+            <div class="product-price">₦2,800 <span>₦4,500</span></div>
+            <span class="badge badge-blue" style="margin-top:4px">⭐ Popular</span>
+          </div>
+          <button class="order-btn" onclick="orderItem(this)">Order</button>
+        </div>
+        <div class="product-card">
+          <div class="product-icon" style="background:#FEF3C7">📦</div>
+          <div class="product-info">
+            <div class="product-name">Farm Starter Pack</div>
+            <div class="product-desc">Culture + 10L bottle + guide book</div>
+            <div class="product-price">₦5,500 <span>₦9,000</span></div>
+            <span class="badge badge-warn" style="margin-top:4px">🔥 Best Value</span>
+          </div>
+          <button class="order-btn" onclick="orderItem(this)">Order</button>
+        </div>
+        <div class="support-card">
+          <div class="sec-title" style="color:var(--g1)">🙋 Farmer Support</div>
+          <div style="font-size:12px;color:var(--mid);line-height:1.6;margin-bottom:12px">Call or WhatsApp our agronomy team for delivery help, usage advice, and follow-up support in Hausa.</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm">📞 Call Support</button>
+            <button class="btn btn-outline btn-sm">💬 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn" onclick="go('s-ai')"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn" onclick="go('s-fert')"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn active"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn" onclick="go('s-impact')"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+  <!-- ===== IMPACT ===== -->
+  <div class="screen" id="s-impact">
+    <div class="impact-hero">
+      <div class="sbar sbar-dark" style="padding:0 0 10px"><span class="sbar-time">9:41</span><span class="sbar-icons">📶🔋</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <button class="back-btn" onclick="go('s-home')">←</button>
+        <div><div class="hdr-title">📊 Pilot Results</div><div class="hdr-sub">Preliminary Study · June 2026</div></div>
+      </div>
+      <div class="impact-disclaimer">
+        <span style="font-size:16px">⚠️</span>
+        <div class="disclaimer-text">Preliminary data from controlled seedling tests only. Full farmer pilot launching July 2026 in Jigawa State. No extrapolated statistics.</div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="pilot-cards">
+        <div class="pilot-card">
+          <div class="pilot-card-hdr">
+            <span style="font-size:20px">🌱</span>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--ink)">Millet Growth Comparison</div>
+              <div style="font-size:10px;color:var(--muted)">2-week controlled trial · June 2026</div>
+            </div>
+          </div>
+          <div class="pilot-card-body">
+            <div class="comparison-bar">
+              <div class="bar-label-row"><span class="bar-label-txt">Bio-Light treated</span><span class="bar-pct">85%</span></div>
+              <div class="bar-outer"><div class="bar-fill" style="width:85%"></div></div>
+            </div>
+            <div class="comparison-bar">
+              <div class="bar-label-row"><span class="bar-label-txt">Water only (control)</span><span style="font-size:11px;font-weight:800;color:var(--muted)">55%</span></div>
+              <div class="bar-outer"><div class="bar-fill control" style="width:55%"></div></div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Relative shoot height at week 2</div>
+          </div>
+        </div>
+        <div class="pilot-card">
+          <div class="pilot-card-hdr">
+            <span style="font-size:20px">🔬</span>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--ink)">Key Observations</div>
+              <div style="font-size:10px;color:var(--muted)">Visual assessment · Lab notes</div>
+            </div>
+          </div>
+          <div class="pilot-card-body">
+            <div class="finding-row"><div class="finding-dot"></div><div class="finding-text">Deeper green leaf colour in Bio-Light group — indicating improved chlorophyll</div></div>
+            <div class="finding-row"><div class="finding-dot"></div><div class="finding-text">Stronger root structure observed in treated seedlings vs. control group</div></div>
+            <div class="finding-row"><div class="finding-dot"></div><div class="finding-text">Improved microbial activity detected in Bio-Light treated soil samples</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="upcoming-card">
+        <div class="upcoming-title">🚀 Upcoming Farmer Pilot</div>
+        <div class="upcoming-items">
+          <div class="upcoming-item"><div class="upcoming-dot"></div>Target: 20 smallholder farmers in Jigawa</div>
+          <div class="upcoming-item"><div class="upcoming-dot"></div>Crops: Millet, Maize, Cowpea</div>
+          <div class="upcoming-item"><div class="upcoming-dot"></div>Duration: July – September 2026</div>
+          <div class="upcoming-item"><div class="upcoming-dot"></div>Data: Yield, soil health, cost savings</div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="testimonial-q">"Da Bio-Light, gonata ta inganta sosai. Na kashe kudi kaɗan kuma amfanin ya ƙaru. Na gode Allah sannan na gode Bio-Light."</div>
+        <div class="testimonial-author">— Malam Musa · Pilot participant · Dutse LGA, Jigawa</div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn" onclick="go('s-home')"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></div>
+      <div class="bn" onclick="go('s-ai')"><span class="bn-icon">🤖</span><span class="bn-label">AI</span></div>
+      <div class="bn" onclick="go('s-fert')"><span class="bn-icon">💧</span><span class="bn-label">Fertilizer</span></div>
+      <div class="bn" onclick="go('s-market')"><span class="bn-icon">🛒</span><span class="bn-label">Market</span></div>
+      <div class="bn active"><span class="bn-icon">📊</span><span class="bn-label">Impact</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const sa=document.querySelector('#'+id+' .scroll, #'+id+' .chat-area');
+  if(sa)sa.scrollTop=0;
+}
+function pickChip(el){
+  el.closest('.chip-row').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+function showDiagResult(){
+  const r=document.getElementById('diag-result');
+  r.style.display='block';
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showFertResult(){
+  const r=document.getElementById('fert-result');
+  r.style.display='block';
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showVoice(){
+  const b=document.getElementById('voice-bubble');
+  b.style.display='block';
+  b.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function addChat(el,q){
+  const area=document.getElementById('chat-area');
+  const html=`<div class="msg-row user"><div class="msg-avatar user">👨</div><div><div class="bubble user">${q}</div></div></div>`;
+  el.closest('.suggested-q').insertAdjacentHTML('beforebegin',html);
+  el.closest('.sq-chip').remove();
+  area.scrollTop=area.scrollHeight;
+}
+function sendChat(){
+  const inp=document.getElementById('chat-inp');
+  if(!inp.value.trim())return;
+  const area=document.getElementById('chat-area');
+  const html=`<div class="msg-row user"><div class="msg-avatar user">👨</div><div><div class="bubble user">${inp.value}</div></div></div>`;
+  document.getElementById('sq-box').insertAdjacentHTML('beforebegin',html);
+  inp.value='';
+  area.scrollTop=area.scrollHeight;
+}
+function orderItem(btn){
+  btn.textContent='✅ Added';
+  btn.style.background='var(--g1)';
+}
+const T={
+  en:{start:'Get Started',login:'I already have an account',lTitle:'Welcome back',lSub:'Enter your details to continue',phoneLbl:'Phone Number',passLbl:'Password',loginBtn:'Login — Shiga',signupBtn:'Create Account — Ƙirƙira',hausaBtn:'🇳🇬 Continue in Hausa',greet:'Good morning,',name:'Malam Audu 👋',season:'Planting season active',wDesc:'Sunny with light breeze',qaTitle:'Quick Actions',slFarm:'Farm',slStage:'Growth stage',slAlerts:'Alerts',qaAI:'AI Assistant',qaAIs:'Ask any farming question',qaDiag:'Crop Diagnosis',qaDiags:'Identify crop problems',qaFert:'Fertilizer',qaFerts:'Get exact dosage',qaTrain:'Training',qaTrains:'Learn in Hausa',voiceLbl:'Yi magana da AI cikin Hausa'},
+  ha:{start:'Fara',login:'Ina da asusuna',lTitle:'Barka da zuwa',lSub:'Shigar da bayananku',phoneLbl:'Lambar Wayar',passLbl:'Kalmar Sirri',loginBtn:'Shiga',signupBtn:'Ƙirƙiri Asusun',hausaBtn:'🇳🇬 Cigaba da Hausa',greet:'Barka da safe,',name:'Malam Audu 👋',season:'Lokacin shuka yana aiki',wDesc:'Rana mai haske da ɗan iska',qaTitle:'Ayyukan Gaggawa',slFarm:'Gona',slStage:'Mataki na girma',slAlerts:'Faɗakarwa',qaAI:'Mataimaki AI',qaAIs:'Tambaya kowane abu',qaDiag:'Gwajin Amfani',qaDiags:'Gano matsalar gona',qaFert:'Takin Gona',qaFerts:'Sami adadin daidai',qaTrain:'Horarwa',qaTrains:'Koyi da Hausa',voiceLbl:'Yi magana da AI cikin Hausa'},
+  fu:{start:'Fuɗɗude',login:'Mi woodii caggal am',greet:'Jam waali,',name:'Malam Audu 👋',season:'Sahre soowtorde e boowal',wDesc:'Naange e henndu doyɗo',qaTitle:'Gollɗe Jaawɗe',qaAI:'Ballitɗo AI',qaDiag:'Seernude Leydi',qaFert:'Ngaska Leydi',qaTrain:'Jangirde',voiceLbl:'Wowlu e AI e Fulfuldé'}
+};
+function setLang(l,btn){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const t=T[l]||T.en;
+  const s=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.textContent=v};
+  s('start-btn',t.start);s('login-btn',t.login);s('login-title',t.lTitle);s('login-sub',t.lSub);
+  s('phone-lbl',t.phoneLbl);s('pass-lbl',t.passLbl);s('login-btn2',t.loginBtn);
+  s('signup-btn',t.signupBtn);s('hausa-btn',t.hausaBtn);
+  s('home-greet',t.greet);s('home-name',t.name);s('home-season',t.season);
+  s('wd-desc',t.wDesc);s('qa-title',t.qaTitle);
+  s('sl-farm',t.slFarm);s('sl-stage',t.slStage);s('sl-alerts',t.slAlerts);
+  s('qa-ai',t.qaAI);s('qa-ai-s',t.qaAIs);s('qa-diag',t.qaDiag);s('qa-diag-s',t.qaDiags);
+  s('qa-fert',t.qaFert);s('qa-fert-s',t.qaFerts);s('qa-train',t.qaTrain);s('qa-train-s',t.qaTrains);
+  s('voice-lbl',t.voiceLbl);
+}
+</script>
+</body>
+</html>
